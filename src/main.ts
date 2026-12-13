@@ -19,6 +19,7 @@ import { world, daylight } from "./render/world";
 import { animate } from "./render/motion";
 import { fleet, heatmap, highlight } from "./render/fleet";
 import { Vector3 } from "three";
+import { soundControls } from "./ui/sound";
 
 hud();
 let editor = new Editor(defaults),
@@ -40,6 +41,7 @@ const show = (id: string, s: string) => {
   if (node.hidden !== !s) node.hidden = !s;
 };
 let timer = 0;
+const updateSound = soundControls(toast);
 function toast(s: string) {
   show("toast", s);
   clearTimeout(timer);
@@ -401,6 +403,7 @@ window.onkeydown = (e) => {
   if (key === "escape") choose("select");
   if (tools[+key - 1]) choose(tools[+key - 1]);
   if (key === "h") el("heat").click();
+  if (key === "m") el("sound").click();
   if (key === "f") reset();
 };
 let last = performance.now(),
@@ -474,6 +477,7 @@ renderer.setAnimationLoop((now) => {
   update();
   daylight(sim.hour);
   animate(sim, sim.ticks * dt + acc);
+  updateSound(sim, view, paused);
   fleet(sim, follow);
   renderer.render(scene, camera);
   frames++;

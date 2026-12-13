@@ -80,3 +80,9 @@ The river surface, wakes, bobbing hulls, birds, chimney plumes and fountain jets
 Gridshift uses the visual viewport for the canvas, camera, touch picking and HUD. Chrome toolbar changes, rotation, browser zoom and display cutouts can change the usable area. Phones start with a wider view of the river. The chart button opens live statistics and the vehicle slider. Tap outside the panel to collapse it. Use one finger in Select to pan, two fingers to move the camera while editing, or pinch to zoom.
 
 After building, run `node tests/mobile.mjs` for fresh Chrome mobile emulation sessions. The checks cover portrait, landscape, changes in viewport height, browser zoom, toolbar hit targets, settings and road edits. These tests simulate a phone and do not measure physical device performance.
+
+## Ambient sound
+
+Tap the speaker beside Help or press M. Use the Ambient volume slider in City settings for finer control. The first visit starts muted. The browser remembers the last level and mute state independently of saved cities. After reloading with sound enabled, tap the page or press a key to start playback. Pausing or hiding the tab fades the mix to silence.
+
+Web Audio generates stereo wind, traffic, passing engines, river sounds, bridge warning bells, bird calls and nighttime insects locally. The camera position, orientation and zoom affect the mix. The audio clock runs at normal pitch even at 4× simulation speed. After building, run `node tests/audio.mjs` to measure playback, volume, suspension and preference restoration in Chrome.

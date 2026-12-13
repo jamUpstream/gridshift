@@ -1,4 +1,6 @@
 ﻿const icons: Record<string, string> = {
+  sound: "M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q6 7 0 14",
+  silent: "M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6",
   select: "M4 3l16 9-7 2-3 7z",
   road: "M7 3 3 21M17 3l4 18M12 4v3m0 4v3m0 4v2",
   erase: "M3 14 14 3q1-1 2 0l5 5q1 1 0 2L11 20H8l-5-4q-1-1 0-2M8 9l8 7m-5 4h10",
@@ -67,9 +69,10 @@ export function hud() {
  <div class="mobileFps">${icon("chart")}Frame rate<strong id="mobileFps"></strong></div><label>Spawn target<output id="count"></output></label><input id="spawn" type="range" aria-label="Spawn target" min="0" max="500"></div></section>
  <nav class="panel">${btn("select", "Select & pan (1)", "Select")}${btn("road", "Draw road (2)", "Road")}${btn("erase", "Delete road (3)", "Erase")}${btn("light", "Place or edit signal (4)", "Signal")}<i></i>${btn("heat", "Congestion heatmap (H)", '<span class="full">Heatmap</span><span class="short">Heat</span>')}<i></i>${btn("undo", "Undo (Ctrl Z)", '<span class="short">Undo</span>')}${btn("redo", "Redo (Ctrl Shift Z)", '<span class="short">Redo</span>')}</nav>
  <aside class="panel">${btn("rotate", "Rotate (Q / E)")}${btn("focus", "Reset camera (F)")}<i></i>${btn("plus", "Zoom in")}${btn("minus", "Zoom out")}</aside>
- <div class="panel" id="guides">${btn("help", "Controls", "Controls")}</div>
+ <div class="panel" id="guides"><button id="sound" aria-label="Ambient sound" aria-pressed="false" title="Ambient sound (M)">${icon("silent")}${icon("sound")}</button>${btn("help", "Controls", "Controls")}</div>
  <div id="hint" class="panel" hidden></div><div id="toast" class="panel" hidden></div>
  <dialog id="config"><h2>City settings ${btn("close", "Close")}</h2>
+ <label for="volume">Ambient volume<output id="level"></output></label><input id="volume" type="range" min="0" max="100">
  <label for="seed">Seed</label><div class="row"><input type="text" maxlength="50" id="seed">${btn("copy", "Copy seed", "Copy seed")}</div>
  <label for="size">Map size<select id="size"><option>Small</option><option>Medium</option><option>Large</option></select></label>
  <label for="roads">Road density<output id="roadsValue"></output></label><input type="range" id="roads">
@@ -82,6 +85,6 @@ export function hud() {
  <p class="mobileHelp">Drag in Select to pan. Pinch or use + and − to zoom. Use the curved arrow to rotate and the corners to reset the view. Tap a vehicle to follow it and drag to stop following.</p><p class="mobileHelp">Tap or drag with Road and Erase to edit. Use two fingers to pan without drawing. Tap a road with Signal to set its timing. Tap Select when finished.</p><p class="mobileHelp">Tap the chart to adjust traffic and the flame to see congestion.</p><p class="desktopHelp">Drag in Select mode or use WASD to pan. Right-drag or press Q / E to rotate. Scroll or pinch to zoom. F resets the view.</p>
  <p class="desktopHelp">Click a vehicle to follow its route. Drag or tap a tile to edit. Select a signal to adjust or remove it using the Signal tool.</p>
  <p class="desktopHelp">1–4 switch tools. H toggles congestion. Space pauses. Ctrl Z undoes, Ctrl Shift Z redoes. Esc returns to Select.</p>
- <p>Open Gridshift to generate, save or load a city.</p></dialog>`,
+ <p>Use the speaker button or M to toggle ambient sound. Open Gridshift to adjust volume, generate, save or load a city.</p></dialog>`,
   );
 }

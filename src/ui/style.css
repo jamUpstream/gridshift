@@ -247,6 +247,13 @@ aside button {
 #guides {
   border-radius: 14px;
 }
+#sound[aria-pressed="false"] svg:last-child,
+#sound[aria-pressed="true"] svg:first-child {
+  display: none;
+}
+#sound[aria-pressed="true"] {
+  color: var(--lime);
+}
 #guides button {
   font-size: 13px;
   min-height: 32px;
@@ -583,7 +590,7 @@ dialog {
 }
 @container (width <= 540px) {
   header {
-    max-width: calc(100% - var(--l) - var(--r) - 60px);
+    max-width: calc(100% - var(--l) - var(--r) - 106px);
   }
   #name {
     display: block;
@@ -641,6 +648,9 @@ dialog {
   }
 }
 @container (width < 330px) {
+  #name {
+    display: none;
+  }
   .panel {
     --pad: 6px;
   }
@@ -692,6 +702,14 @@ dialog {
   }
 }
 @container (width < 290px) {
+  #sound {
+    position: absolute;
+    right: 0;
+    top: calc(100cqh - var(--b) - var(--t) - 110px);
+    border: 1px solid var(--line);
+    background: #18212cf7;
+    border-radius: 14px;
+  }
   header {
     max-width: calc(100% - var(--l) - var(--r) - 120px);
   }
@@ -733,7 +751,7 @@ dialog {
     height: 19px;
   }
   aside {
-    bottom: calc(var(--b) + 60px);
+    bottom: calc(var(--b) + 111px);
   }
   #hint {
     bottom: calc(var(--b) + 60px);
