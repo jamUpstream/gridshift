@@ -69,6 +69,7 @@ try {
   }
   assert.equal(followed, true);
   await click("focus");
+  await page.waitForTimeout(600);
   await click("road");
   await page.mouse.move(680, 450);
   await page.mouse.down();
@@ -105,6 +106,7 @@ try {
   await click("plus");
   await click("rotate");
   await click("focus");
+  await page.waitForTimeout(600);
   await click("heat");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("#road").tap();

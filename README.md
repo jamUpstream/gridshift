@@ -96,3 +96,9 @@ Tap the speaker beside Help or press M. Use the Ambient volume slider in City se
 Web Audio generates stereo wind, traffic, passing engines, river sounds, bridge warning bells, bird calls and nighttime insects locally. The camera position, orientation and zoom affect the mix. The audio clock runs at normal pitch even at 4× simulation speed. After building, run `node tests/audio.mjs` to measure playback, volume, suspension and preference restoration in Chrome.
 
 City settings includes **Test bell**. It plays three strikes at the current level, or the last nonzero level when muted, without enabling ambient playback. [Listen to the isolated sample](public/drawbridge-bell.wav). The simulator generates the metallic strike locally, repeats it during bridge movement, and briefly lowers the background to keep nearby warnings audible. Reminders are spaced farther apart while a boat passes or the bridge waits for traffic. The audio browser test checks both the preview and live output at 736 Hz and 1956 Hz.
+
+### Camera controls
+
+Tap + or − to zoom, the curved arrow to rotate 45°, or the corners to return to the starting view. Hold − for half a second or press 0 to frame the entire city and stop following a vehicle. The overview adapts to the screen and leaves room for rotation. Repeated taps accumulate while the camera moves. Dragging, pinching and wheel input take over immediately. Button transitions work while paused and respect the system reduced motion preference.
+
+After building, run `node tests/camera.mjs` to check the rendered camera transitions and full-city framing in desktop and mobile Chrome emulation.

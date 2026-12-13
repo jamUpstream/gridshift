@@ -14,6 +14,12 @@ import {
   pan,
   ground,
   zoom,
+  home,
+  turn,
+  stopCamera,
+  stepCamera,
+  zoomStep,
+  moveCamera,
 } from "./render/view";
 import { world, daylight } from "./render/world";
 import { animate } from "./render/motion";
@@ -49,16 +55,7 @@ function toast(s: string) {
 }
 function reset() {
   follow = undefined;
-  Object.assign(view, {
-    x: n * 0.531,
-    z: n * 0.615,
-    angle: 0.62,
-    span: Math.min(
-      24,
-      Math.max(13, (8.4 * screenArea.height) / screenArea.width),
-    ),
-  });
-  update();
+  home(n);
 }
 function refresh() {
   world(sim.city, sim.river);
@@ -106,7 +103,7 @@ function start(e: Editor) {
   show("name", sim.city.settings.seed);
   input("spawn").value = String(sim.target);
   show("count", String(sim.target));
-  reset();
+  home(n, true);
   choose("select");
   refresh();
 }
@@ -136,13 +133,29 @@ for (const k of [1, 2, 4])
     paused = true;
     el("pause").click();
   });
-click("plus", () => zoom(0.8));
-click("minus", () => zoom(1.25));
+function zoomBy(scale: number) {
+  if (zoomStep(scale)) follow = undefined;
+}
+click("plus", () => zoomBy(0.8));
+click("minus", () => zoomBy(1.25));
 click("focus", reset);
-click("rotate", () => {
-  view.angle += Math.PI / 4;
-  update();
-});
+click("rotate", turn);
+const minus = el("minus");
+let hold = 0;
+minus.oncontextmenu = (e) => e.preventDefault();
+minus.onpointerdown = (e) => {
+  if (e.button !== 0 || !e.isPrimary) return;
+  clearTimeout(hold);
+  hold = window.setTimeout(() => zoomBy(Infinity), 500);
+};
+minus.onpointerup =
+  minus.onpointerleave =
+  minus.onpointercancel =
+    () => clearTimeout(hold);
+canvas.onwheel = (e) => {
+  e.preventDefault();
+  if (zoom(Math.exp(e.deltaY * 0.001), e.clientX, e.clientY)) zoomBy(Infinity);
+};
 input("spawn").oninput = () => {
   sim.target = +input("spawn").value;
   sim.populate();
@@ -290,6 +303,7 @@ function draw(i: number) {
 }
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onpointerdown = (e) => {
+  stopCamera();
   const x = e.clientX,
     z = e.clientY;
   points.set(e.pointerId, { x, z });
@@ -361,6 +375,7 @@ canvas.onpointercancel = () => {
 };
 canvas.onpointerup = (e) => {
   points.delete(e.pointerId);
+  if (gesture === "pinch" && !points.size) zoomBy(1);
   const x = e.clientX,
     y = e.clientY,
     i = tile(x, y);
@@ -378,7 +393,7 @@ canvas.onpointerup = (e) => {
         follow = v;
       }
     }
-    if (follow) view.span = Math.min(view.span, 10);
+    if (follow && view.span > 10) moveCamera({ span: 10 }, 450);
   } else if (gesture === "bridge" && !dragged) {
     if (editor.commit([i], "bridge")) {
       refresh();
@@ -428,6 +443,7 @@ window.onkeydown = (e) => {
   if (key === "h") el("heat").click();
   if (key === "m") el("sound").click();
   if (key === "f") reset();
+  if (key === "0") zoomBy(Infinity);
 };
 let last = performance.now(),
   acc = 0,
@@ -464,10 +480,14 @@ renderer.setAnimationLoop((now) => {
   }
   const axis = (a: string, b: string) =>
     Number(keys.has(a)) - Number(keys.has(b));
-  view.angle += axis("e", "q") * elapsed * 1.6;
+  const rotation = axis("e", "q");
+  if (rotation) stopCamera();
+  stepCamera(now);
+  view.angle += rotation * elapsed * 1.6;
   const dx = axis("a", "d"),
     dy = axis("w", "s");
   if (dx || dy) {
+    stopCamera();
     follow = undefined;
     pan(dx * elapsed * 500, dy * elapsed * 500);
   }

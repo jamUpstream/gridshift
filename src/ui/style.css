@@ -816,3 +816,8 @@ dialog {
 #testBell {
   color: var(--lime);
 }
+
+#minus {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
