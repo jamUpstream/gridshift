@@ -141,6 +141,7 @@ export function fleet(sim: Traffic, follow?: Vehicle) {
   const n = sim.city.n;
   for (const [i] of sim.city.lights)
     for (const s of [-1, 1]) {
+      if (sim.river.onDeck(i)) continue;
       const green = sim.green(i, s === 1);
       const x = (i % n) + s * 0.399,
         z = Math.floor(i / n) + s * 0.399;
@@ -186,6 +187,7 @@ export function heatmap(sim: Traffic, on: boolean) {
       load.set(i, (load.get(i) ?? 0) + 0.22 + Math.min(0.8, v.wait * 0.16));
     }
     for (const i of sim.city.roads) {
+      if (sim.river.onDeck(i) && sim.river.phase !== "road") continue;
       place(heat, j, i % n, 0.034, Math.floor(i / n), 0.76, 0.007, 0.76);
       heat.setColorAt(
         j++,

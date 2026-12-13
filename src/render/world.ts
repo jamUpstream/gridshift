@@ -5,6 +5,7 @@
   lamp,
   fountain,
   building,
+  chimney,
   type Part,
 } from "./models";
 import { bridge, shore, furniture } from "./streets";
@@ -12,6 +13,8 @@ import * as T from "three";
 import { scene, renderer } from "./view";
 import { around, random, type City } from "../gen/city";
 import { lots } from "../gen/lots";
+import { populateSky, stacks, waterTile, waterMaterial } from "./motion";
+import type { River } from "../sim/river";
 const sun = new T.DirectionalLight(0xffefd6, 2.1),
   sky = new T.HemisphereLight(0xfffaff, 0xe0d5ff, 1.75);
 scene.add(sun, sun.target, sky);
@@ -71,7 +74,8 @@ export function place(
   mesh.setMatrixAt(i, object.matrix);
 }
 let staticMeshes: T.InstancedMesh[] = [];
-export function world(c: City) {
+export function world(c: City, river: River) {
+  populateSky(c);
   for (const mesh of staticMeshes) {
     scene.remove(mesh);
     mesh.dispose();
@@ -104,6 +108,7 @@ export function world(c: City) {
     angle = 0,
     roll = 0,
   ) {
+    if (g === chimney) stacks.push(new T.Vector3(x, y + 0.02, z));
     let list = batches.get(g);
     if (!list) batches.set(g, (list = []));
     list.push([x, y, z, w, h, b, color, angle, roll]);
@@ -114,7 +119,7 @@ export function world(c: City) {
     const r = random(settings.seed + "prop" + i);
     const pick = (colors: number[]) => colors[Math.floor(r() * colors.length)];
     if (water.has(i)) {
-      add(x, -0.107, z, 1, 0.08, 1, pick([0x55c9d9, 0x59ccdb, 0x58cada]));
+      add(x, -0.107, z, 1, 0.08, 1, 0x4cc5d4, waterTile);
       if (!roads.has(i)) shore(add, c, i, r);
     } else
       add(
@@ -127,6 +132,7 @@ export function world(c: City) {
         pick([0xa4cf80, 0xadd487, 0xafd489, 0xa5cd7c]),
       );
     if (roads.has(i)) {
+      if (river.onDeck(i)) continue;
       const adj = around(i, n).map((j) => roads.has(j)),
         major = main.has(i);
       const asphalt = major ? 0x465060 : 0x596372;
@@ -210,7 +216,13 @@ export function world(c: City) {
   for (const [g, list] of batches) {
     const mesh = new T.InstancedMesh(
       g,
-      g === glass ? litGlass : g === lamp ? glowing : mat,
+      g === waterTile
+        ? waterMaterial
+        : g === glass
+          ? litGlass
+          : g === lamp
+            ? glowing
+            : mat,
       list.length,
     );
     list.forEach(([x, y, z, w, h, b, color, a, roll], i) => {

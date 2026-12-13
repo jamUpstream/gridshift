@@ -14,6 +14,7 @@ import {
   zoom,
 } from "./render/view";
 import { world, daylight } from "./render/world";
+import { animate } from "./render/motion";
 import { fleet, heatmap, highlight } from "./render/fleet";
 import { Vector3 } from "three";
 
@@ -53,7 +54,7 @@ function reset() {
   update();
 }
 function refresh() {
-  world(sim.city);
+  world(sim.city, sim.river);
   heatmap(sim, heat);
   stroke.clear();
   highlight(stroke, n, false);
@@ -448,6 +449,7 @@ renderer.setAnimationLoop((now) => {
   );
   update();
   daylight(sim.hour);
+  animate(sim, sim.ticks * dt + acc);
   fleet(sim, follow);
   renderer.render(scene, camera);
   frames++;

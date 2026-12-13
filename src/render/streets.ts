@@ -33,11 +33,6 @@ export function shore(add: Part, c: City, i: number, r: () => number) {
           );
     }
   }
-  for (let a = 0; a < 3; a++) {
-    const u = r() * 0.73 - 0.36,
-      v = r() * 0.62 - 0.31;
-    add(x + u, -0.064, z + v, 0.026, 0.003, 0.074 + r() * 0.22, 0x95e4e1);
-  }
 }
 // Parabolic suspension cables between pylons on a continuous bridge run.
 export function bridge(add: Part, c: City, i: number, horizontal: boolean) {

@@ -1,6 +1,7 @@
 import { random, type City } from "../gen/city";
 import { lots } from "../gen/lots";
 import { Graph, type Lane } from "./graph";
+import { River } from "./river";
 export const dt = 1 / 30;
 export const types = [
   { name: "Car", length: 0.185, max: 1.16, accel: 0.92 },
@@ -53,6 +54,7 @@ export class Vehicle {
   }
 }
 export class Traffic {
+  river: River;
   city: City;
   graph: Graph;
   rand: () => number;
@@ -70,6 +72,7 @@ export class Traffic {
   all: number[] = [];
   constructor(city: City, target = 200) {
     this.city = city;
+    this.river = new River(city);
     this.graph = new Graph(city);
     this.rand = random(city.settings.seed + "trips");
     this.target = target;
@@ -128,7 +131,9 @@ export class Traffic {
       const root = district(car.lane);
       room.set(root, room.get(root)! - 1);
     }
-    const free = this.all.filter((id) => !this.slots.has(id));
+    const free = this.all.filter(
+      (id) => !this.slots.has(id) && !this.river.internal(this.graph.lane(id)),
+    );
     const local = free.filter((id) => homes.has(this.graph.lane(id).a));
     // Leave room for vehicles to clear intersections, even on tiny edited maps.
     const limit = Math.min(
@@ -173,6 +178,7 @@ export class Traffic {
     if (!group.length) this.locks.delete(tile);
   }
   green(tile: number, horizontal: boolean) {
+    if (this.river.onDeck(tile) && this.river.phase !== "road") return false;
     const time = this.city.lights.get(tile);
     return (
       !time ||
@@ -182,7 +188,12 @@ export class Traffic {
   }
   enter(car: Vehicle, a: Lane, b: Lane) {
     car.blocker = undefined;
-    if (!this.green(a.b, !!a.dx)) return false;
+    if (this.river.stops(a)) return false;
+    if (
+      !(this.river.phase !== "road" && this.river.internal(a)) &&
+      !this.green(a.b, !!a.dx)
+    )
+      return false;
     const other = this.slots.get(b.id);
     if (other) {
       car.blocker = other;
@@ -255,6 +266,8 @@ export class Traffic {
     return false;
   }
   rebuild() {
+    const river = new River(this.city);
+    if (river.signature !== this.river.signature) this.river = river;
     const next = new Graph(this.city);
     const room = new Map(next.capacity);
     for (const car of [...this.cars]) {
@@ -287,6 +300,17 @@ export class Traffic {
   }
   step() {
     this.ticks++;
+    this.river.step(dt, () => {
+      const mid = this.river.deck;
+      for (let i = mid - 1; i <= mid + 1; i++)
+        if (this.locks.has(i)) return true;
+      return (
+        this.slots.has((mid - 1) * 4 + 1) ||
+        this.slots.has(mid * 4 + 3) ||
+        this.slots.has(mid * 4 + 1) ||
+        this.slots.has((mid + 1) * 4 + 3)
+      );
+    });
     if (this.ticks % 15 === 0) {
       this.recover();
       this.graph.load.clear();

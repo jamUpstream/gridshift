@@ -172,6 +172,7 @@ export function fountain(p: Part) {
       disc,
     );
 }
+export const chimney = disc.clone();
 export function building(add: Part, lot: Lot, n: number, r: () => number) {
   const { x, z, zone, front, h, tint } = lot;
   const angle =
@@ -342,7 +343,7 @@ export function building(add: Part, lot: Lot, n: number, r: () => number) {
           white,
           disc,
         );
-      p(0.343, top, -0.194, 0.14, 0.037, 0.14, iron, disc);
+      p(0.343, top, -0.194, 0.14, 0.037, 0.14, iron, chimney);
     } else
       for (const s of sides) {
         p(0.345, 0.306, s * 0.134, 0.207, 0.57, 0.207, 0xc7d3d6, disc);

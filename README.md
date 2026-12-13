@@ -66,3 +66,11 @@ Run `npx vitest run tests/soak.test.ts --disableConsoleIntercept` for the five-s
 ## Model detail
 
 Scroll or pinch down to a 2.4-tile vertical view to inspect the street. Roof profiles, storefronts, terraces, factory equipment, trees, shorelines, bridge pylons and park furniture are procedural. At night windows and lamps glow. Vehicle headlights use a fading strip on the road and vehicle shadows use contact patches. These effects avoid a dynamic light or a shadow map for each vehicle. Each vehicle type combines a paintable shell and a shared trim mesh, including the wheels. The wheels are fixed. The model tests check both meshes against the simulation footprint.
+
+## River and ambient animation
+
+On a fresh Brookvale map, watch the center bridge for the first 15 seconds. Warning lamps flash, cars clear the deck, barriers lower and the two leaves lift for the boat. Traffic resumes once the boat passes, the deck returns and the gates rise. If the deck stays occupied for 14 simulated seconds, traffic gets a six-second release before the boat requests another opening. The outer two crossings remain fixed.
+
+Boats travel in loops on unobstructed reaches of river. Editing the channel or its crossings resets the boat routes. A junction on the moving span or removal of its approaches converts the crossing to ordinary road pieces. Restoring the straight crossing restores automatic operation. Water-off maps omit boats and bridges.
+
+The river surface, wakes, bobbing hulls, birds, chimney plumes and fountain jets share the traffic clock. Pause freezes them and the speed controls accelerate them. Flow and smoke are visual effects. The underlying simulation checks bridge clearance at each fixed step. The five-seed soak test checks both traffic and vessel clearance.

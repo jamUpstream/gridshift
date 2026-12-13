@@ -10,11 +10,27 @@ for (const seed of ["Brookvale", "Sierra", "Cobalt", "Fern", "18394"]) {
       let worst = 0,
         min = Infinity;
       const moving = new Set<number>();
+      const r = sim.river;
+      let passages = 0;
       for (let tick = 1; tick <= 600 / dt; tick++) {
+        const phase = r.phase;
         sim.step();
+        if (phase === "passage" && r.phase === "lowering") passages++;
+        if (r.lift > 0 && r.gate !== 1)
+          throw Error("Deck moved with barriers up");
+        for (const boat of r.boats) {
+          if (Math.abs(boat.point().z - r.row) < 1.1 && r.lift !== 1)
+            throw Error("Boat entered before deck clearance");
+        }
         if (sim.cars.length !== 200) throw Error("fleet changed");
         cells.clear();
         for (const v of sim.cars) {
+          if (
+            r.lift > 0 &&
+            Math.abs(v.z - r.row) < 0.49 &&
+            Math.abs(v.x - r.centers[r.row]) < 1.3
+          )
+            throw Error("Vehicle on lifted bridge");
           if (v.speed > 0) moving.add(v.id);
           worst = Math.max(worst, v.wait);
           const key = Math.floor(v.x * 3) + Math.floor(v.z * 3) * 256;
@@ -51,7 +67,15 @@ for (const seed of ["Brookvale", "Sierra", "Cobalt", "Fern", "18394"]) {
           moving.clear();
         }
       }
-      console.log({ seed, worst, min, trips: sim.trips, cycles: sim.cycles });
+      console.log({
+        seed,
+        worst,
+        min,
+        trips: sim.trips,
+        cycles: sim.cycles,
+        passages,
+      });
+      expect(passages).toBeGreaterThan(5);
       expect(worst).toBeLessThan(120);
       expect(sim.trips).toBeGreaterThan(200);
     },
