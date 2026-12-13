@@ -1,0 +1,27 @@
+{
+  "name": "gridshift",
+  "version": "1.0.0",
+  "description": "Seeded 3D traffic sandbox",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "preview": "vite preview",
+    "smoke": "node tests/browser.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12"
+  },
+  "private": true
+}

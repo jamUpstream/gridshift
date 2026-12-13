@@ -1,0 +1,428 @@
+:root {
+  font:
+    14px "Segoe UI",
+    system-ui,
+    sans-serif;
+  color: #f5f8fc;
+  --lime: #c0f56b;
+  --line: #ffffff24;
+  --pad: 20px;
+  font-variant-numeric: tabular-nums;
+}
+body {
+  overflow: hidden;
+  user-select: none;
+}
+.panel,
+dialog {
+  background: #18212cf7;
+  border: 1px solid #ffffff25;
+  box-shadow:
+    0 5px 18px #101c3240,
+    inset 0 1px #ffffff0a;
+  color: inherit;
+  border-radius: 17px;
+  position: fixed;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--lime);
+}
+button {
+  background: none;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  font-weight: 600;
+  border-radius: 11px;
+  padding: 0 11px;
+  min-height: 38px;
+  transition:
+    background 0.13s,
+    color 0.13s;
+}
+button:hover {
+  background: #ffffff18;
+}
+button.active,
+.primary,
+dialog .primary:hover {
+  color: #182322;
+  background: var(--lime);
+}
+button:disabled {
+  opacity: 0.36;
+  cursor: default;
+  background: transparent;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+header,
+#time {
+  top: var(--pad);
+  padding: 6px;
+  display: flex;
+  height: 42px;
+}
+header,
+#stats,
+#guides {
+  left: var(--pad);
+}
+#city {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  gap: 10px;
+}
+.logo {
+  fill: var(--lime);
+  stroke: none;
+  width: 28px;
+  height: 28px;
+  transform: skew(-10deg);
+}
+#name {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  border-left: 1px solid var(--line);
+  padding-left: 17px;
+  margin-left: 6px;
+  max-width: 14vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #dbe3eb;
+}
+#city svg:last-child,
+#collapse svg:last-child {
+  width: 15px;
+}
+#time,
+aside {
+  right: var(--pad);
+}
+#time b {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px 0 10px;
+  font-size: 16px;
+}
+#time b svg {
+  color: #ffce68;
+}
+#time button {
+  min-width: 43px;
+  font-size: 15px;
+}
+#pause svg {
+  stroke-width: 4;
+  width: 18px;
+}
+#stats {
+  top: calc(var(--pad) + 70px);
+  padding: 7px;
+  width: 202px;
+}
+#collapse {
+  width: 100%;
+  font-size: 16px;
+  gap: 6px;
+}
+#collapse svg:first-child {
+  color: var(--lime);
+}
+#fps {
+  margin-left: auto;
+  color: #b9cad6;
+  font-size: 11px;
+  font-weight: 500;
+}
+#readings {
+  padding: 4px 11px 10px;
+}
+#readings div,
+label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #bdcbd8;
+  height: 32px;
+  font-size: 13px;
+}
+#readings svg {
+  width: 16px;
+}
+strong,
+output,
+select,
+input[type="checkbox"] {
+  margin-left: auto;
+  color: white;
+}
+#readings label {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 5px;
+}
+output {
+  color: var(--lime);
+  font-weight: 650;
+}
+input[type="range"] {
+  width: 100%;
+  margin: 3px 0;
+  cursor: pointer;
+  height: 14px;
+}
+nav,
+aside,
+#guides {
+  padding: 6px;
+  bottom: var(--pad);
+  display: flex;
+  align-items: center;
+}
+nav,
+#hint,
+#toast {
+  left: 50%;
+  transform: translateX(-50%);
+}
+nav {
+  gap: 3px;
+}
+nav button {
+  flex-direction: column;
+  font-size: 12px;
+  gap: 5px;
+  width: 68px;
+  height: 60px;
+}
+nav svg {
+  width: 23px;
+  height: 23px;
+}
+nav #undo,
+nav #redo {
+  width: 40px;
+}
+i {
+  display: block;
+  background: var(--line);
+  width: 1px;
+  height: 34px;
+  margin: 0 4px;
+}
+aside {
+  flex-direction: column;
+}
+aside i {
+  width: 27px;
+  height: 1px;
+  margin: 4px;
+}
+aside button {
+  height: 42px;
+}
+#guides {
+  border-radius: 14px;
+}
+#guides button {
+  font-size: 13px;
+  min-height: 32px;
+}
+#hint,
+#toast {
+  padding: 11px 17px;
+  bottom: 105px;
+  font-weight: 600;
+  font-size: 13px;
+  text-align: center;
+}
+#toast {
+  top: 90px;
+  bottom: auto;
+  color: var(--lime);
+}
+dialog {
+  padding: 21px;
+  width: min(320px, 80vw);
+}
+dialog::backdrop {
+  background: #10192361;
+}
+dialog button {
+  background: #ffffff10;
+  font-size: 13px;
+}
+dialog > button {
+  width: 100%;
+  margin-top: 10px;
+}
+dialog label {
+  margin: 11px 0 3px;
+  font-size: 14px;
+}
+h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 10px;
+  font-size: 19px;
+}
+h2 button {
+  background: none;
+  padding: 0 6px;
+}
+.row {
+  display: flex;
+  gap: 9px;
+  margin: 10px 0;
+}
+.row > * {
+  flex: 1;
+}
+input[type="text"],
+select {
+  padding: 8px;
+  background: #101922;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-width: 0;
+}
+input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+}
+small,
+p {
+  color: #cbd6e2;
+  line-height: 1.55;
+}
+@media (max-width: 850px) {
+  :root {
+    --pad: 10px;
+  }
+  #guides {
+    bottom: 98px;
+  }
+  aside {
+    bottom: 98px;
+  }
+  #name {
+    display: none;
+  }
+  nav button {
+    width: 52px;
+    font-size: 11px;
+  }
+  #hint {
+    bottom: 155px;
+  }
+  #toast {
+    bottom: 45%;
+    top: auto;
+  }
+}
+@media (max-width: 520px) {
+  #time {
+    top: 75px;
+  }
+  #time button {
+    min-width: 35px;
+    padding: 5px;
+  }
+  #time b {
+    padding: 0 6px;
+    font-size: 14px;
+    gap: 4px;
+  }
+  #stats {
+    top: 140px;
+  }
+  #city {
+    font-size: 19px;
+  }
+  #name {
+    display: block;
+    max-width: 32vw;
+  }
+  #guides {
+    top: 10px;
+    right: 10px;
+    left: auto;
+    bottom: auto;
+  }
+  #guides button {
+    font-size: 0;
+    gap: 0;
+    height: 42px;
+  }
+  nav {
+    width: calc(100% - 32px);
+    justify-content: space-around;
+    gap: 0;
+  }
+  nav button,
+  nav #undo,
+  nav #redo {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+  }
+  nav i {
+    margin: 0;
+  }
+  #hint {
+    width: 53%;
+    left: 39%;
+    bottom: 100px;
+  }
+}
+@media (max-height: 560px) {
+  #stats {
+    top: 74px;
+  }
+  #readings {
+    max-height: 35vh;
+    overflow: auto;
+  }
+  #guides {
+    display: none;
+  }
+}
+#stats.compact #readings,
+#stats.compact #fps {
+  display: none;
+}
+#stats.compact {
+  width: auto;
+}
+#stats.compact #collapse svg:last-child {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}
