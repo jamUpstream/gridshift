@@ -803,3 +803,16 @@ dialog {
     font-size: 10px;
   }
 }
+.volumeRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.volumeRow label {
+  margin: 0;
+}
+#testBell {
+  color: var(--lime);
+}

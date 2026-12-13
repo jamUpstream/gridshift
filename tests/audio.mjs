@@ -30,7 +30,20 @@ try {
         window.readAudio = () => {
           const samples = new Float32Array(meter.fftSize);
           meter.getFloatTimeDomainData(samples);
+          // Project onto the bell's characteristic low and upper partials.
+          function amplitude(hz) {
+            const step = (2 * Math.PI * hz) / meter.context.sampleRate;
+            let a = 0,
+              b = 0;
+            for (let i = 0; i < samples.length; i++) {
+              a += samples[i] * Math.cos(i * step);
+              b += samples[i] * Math.sin(i * step);
+            }
+            return (2 * Math.hypot(a, b)) / samples.length;
+          }
           return {
+            bell: amplitude(736),
+            overtone: amplitude(1956),
             state: meter.context.state,
             rms: Math.sqrt(
               samples.reduce((sum, v) => sum + v * v, 0) / samples.length,
@@ -57,8 +70,36 @@ try {
   await page.goto(process.argv[2] || server.resolvedUrls.local[0]);
   await page.waitForSelector("#sound");
   assert.equal(await page.evaluate(() => typeof window.readAudio), "undefined");
+  const checkBell = async (label) => {
+    const samples = await page.evaluate(async () => {
+      const data = [];
+      for (let i = 0; i < 40; i++) {
+        data.push(window.readAudio());
+        await new Promise((resolve) => setTimeout(resolve, 55));
+      }
+      return data;
+    });
+    const hits = samples.filter((s) => s.bell > 0.011 && s.overtone > 0.002);
+    const peak = Math.max(...samples.map((s) => s.peak));
+    console.log(label, { hits: hits.length, peak });
+    assert.ok(peak < 0.98);
+    assert.ok(
+      hits.length >= 3,
+      "Expected a clear metallic bell above the background",
+    );
+  };
+  await tap("city");
+  await tap("testBell");
+  await checkBell("Muted preview");
+  assert.equal(await page.locator("#volume").inputValue(), "0");
+  await tap("close");
+  await page.reload();
   await tap("sound");
   await measure(true);
+  await page.waitForFunction(
+    () => document.querySelector("#hour").textContent >= "08:06",
+  );
+  await checkBell("Live drawbridge");
   await tap("city");
   await page.locator("#volume").fill("24");
   await tap("close");

@@ -43,6 +43,7 @@ export function soundControls(notify: (s: string) => void) {
     }
   }
   function change(v: number) {
+    audio?.stopPreview();
     volume = v;
     if (v) {
       last = v;
@@ -65,6 +66,17 @@ export function soundControls(notify: (s: string) => void) {
       notify(volume ? "Ambient sound · " + volume + "%" : "Sound off");
   };
   slider.oninput = () => change(+slider.value);
+  const config = el("config") as HTMLDialogElement;
+  el("testBell").onclick = () => {
+    try {
+      audio ??= new Ambience();
+      void audio.resume().catch(blocked);
+      audio.preview((volume || last) / 100);
+    } catch {
+      blocked();
+    }
+  };
+  config.addEventListener("close", () => audio?.stopPreview());
   // A stored preference still needs a fresh user gesture after navigation.
   function restore(e: Event) {
     if (!audio?.running && volume && !button.contains(e.target as Node))
@@ -75,7 +87,10 @@ export function soundControls(notify: (s: string) => void) {
     if (e.key.toLowerCase() !== "m") restore(e);
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) audio?.setVolume(0);
+    if (document.hidden) {
+      audio?.stopPreview();
+      audio?.setVolume(0);
+    }
   });
   window.addEventListener("pagehide", () => audio?.setVolume(0));
   return (
@@ -85,6 +100,6 @@ export function soundControls(notify: (s: string) => void) {
   ) => {
     if (!audio) return;
     audio.setVolume(document.hidden || paused ? 0 : volume / 100);
-    audio.update(sim, view);
+    audio.update(sim, view, !!document.querySelector("dialog[open]"));
   };
 }

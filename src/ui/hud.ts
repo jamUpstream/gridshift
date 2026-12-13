@@ -73,7 +73,7 @@ export function hud() {
  <div class="panel" id="guides"><button id="sound" aria-label="Ambient sound" aria-pressed="false" title="Ambient sound (M)">${icon("silent")}${icon("sound")}</button>${btn("help", "Controls", "Controls")}</div>
  <div id="hint" class="panel" hidden></div><div id="toast" class="panel" hidden></div>
  <dialog id="config"><h2>City settings ${btn("close", "Close")}</h2>
- <label for="volume">Ambient volume<output id="level"></output></label><input id="volume" type="range" min="0" max="100">
+ <div class="volumeRow"><label for="volume">Ambient volume <output id="level"></output></label><button id="testBell" type="button" aria-label="Test drawbridge warning bell">Test bell</button></div><input id="volume" type="range" min="0" max="100">
  <label for="seed">Seed</label><div class="row"><input type="text" maxlength="50" id="seed">${btn("copy", "Copy seed", "Copy seed")}</div>
  <label for="size">Map size<select id="size"><option>Small</option><option>Medium</option><option>Large</option></select></label>
  <label for="roads">Road density<output id="roadsValue"></output></label><input type="range" id="roads">
