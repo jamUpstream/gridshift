@@ -13,7 +13,7 @@ export class Ambience {
   private last = -1;
   private nextCall = 0;
   private nextCar = 0;
-  private bridge = "";
+  private ringing = new WeakSet<object>();
   private volume = -1;
   private idleTimer = 0;
   private wind;
@@ -157,16 +157,21 @@ export class Ambience {
         (0.85 + 0.12 * Math.sin(t * 0.97) + 0.07 * Math.sin(t * 2.36)),
       balance(dx, 0),
     );
-    if (river.phase !== this.bridge && river.phase === "clearing") {
-      const x = river.centers[river.row] - view.x,
-        z = river.row - view.z;
+    for (const bridge of river.bridges) {
+      if (bridge.phase !== "clearing") {
+        this.ringing.delete(bridge);
+        continue;
+      }
+      if (this.ringing.has(bridge)) continue;
+      this.ringing.add(bridge);
+      const x = river.centers[bridge.row] - view.x,
+        z = bridge.row - view.z;
       const gain = (0.046 * close) / (1 + (x * x + z * z) / 44);
       for (const delay of [0, 0.52]) {
         this.note(744, 742, gain, 1.32, balance(x, z), delay, 0.006);
         this.note(1670, 1666, gain * 0.3, 0.65, balance(x, z), delay, 0.006);
       }
     }
-    this.bridge = river.phase;
     if (t >= this.nextCall) {
       const pos = this.rand() * 1.6 - 0.8;
       if (this.rand() < day) {

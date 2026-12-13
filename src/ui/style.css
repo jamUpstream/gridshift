@@ -784,3 +784,22 @@ dialog {
     transition: none;
   }
 }
+
+@container (width > 850px) and (height > 560px) {
+  nav #bridge {
+    width: 88px;
+    padding-inline: 2px;
+  }
+}
+@container (width > 850px) and (width < 980px) and (height > 560px) {
+  #guides {
+    bottom: calc(var(--b) + 84px);
+  }
+}
+@container (width < 365px) and (width >= 290px) {
+  nav button,
+  nav #redo,
+  nav #undo {
+    font-size: 10px;
+  }
+}

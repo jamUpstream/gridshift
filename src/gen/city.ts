@@ -91,6 +91,7 @@ export function generate(settings: Settings) {
       r() < 0.7
     )
       lights.set(i, 7 + Math.floor(r() * 6));
-  return { settings, n, roads, water, main, lights, ring };
+  const drawbridges = new Set(settings.water ? [rows[1]] : []);
+  return { settings, n, roads, water, main, lights, ring, drawbridges };
 }
 export type City = ReturnType<typeof generate>;

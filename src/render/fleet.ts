@@ -80,6 +80,28 @@ export function highlight(ids: Iterable<number>, n: number, erase: boolean) {
   }
   finish(preview, j);
 }
+export function highlightBridges(sim: Traffic, hover = -1) {
+  const {
+    river,
+    city: { n },
+  } = sim;
+  let j = 0;
+  for (const [tile, mid] of river.eligible) {
+    if (tile !== mid) continue;
+    const x = mid % n,
+      z = Math.floor(mid / n),
+      active = river.onDeck(mid);
+    const tint = active ? 0xffac22 : 0xbaff36;
+    const width = river.eligible.get(hover) === mid ? 0.115 : 0.061;
+    for (const side of [-1, 1]) {
+      place(preview, j, x, 0.06, z + side * 0.44, 3, 0.01, width);
+      preview.setColorAt(j++, color.set(tint));
+      place(preview, j, x + side * 1.47, 0.06, z, width, 0.01, 0.93);
+      preview.setColorAt(j++, color.set(tint));
+    }
+  }
+  finish(preview, j);
+}
 preview.material = new T.MeshBasicMaterial({
   transparent: true,
   opacity: 0.67,
@@ -187,7 +209,7 @@ export function heatmap(sim: Traffic, on: boolean) {
       load.set(i, (load.get(i) ?? 0) + 0.22 + Math.min(0.8, v.wait * 0.16));
     }
     for (const i of sim.city.roads) {
-      if (sim.river.onDeck(i) && sim.river.phase !== "road") continue;
+      if (sim.river.closed(i)) continue;
       place(heat, j, i % n, 0.034, Math.floor(i / n), 0.76, 0.007, 0.76);
       heat.setColorAt(
         j++,

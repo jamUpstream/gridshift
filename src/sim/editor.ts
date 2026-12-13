@@ -1,6 +1,10 @@
 import { generate, type Settings } from "../gen/city";
 import { Traffic } from "./traffic";
-export type Layout = { roads: number[]; lights: [number, number][] };
+export type Layout = {
+  roads: number[];
+  lights: [number, number][];
+  drawbridges?: number[];
+};
 export type Save = { settings: Settings; target: number; layout: Layout };
 export class Editor {
   sim: Traffic;
@@ -11,12 +15,17 @@ export class Editor {
   }
   snapshot(): Layout {
     const c = this.sim.city;
-    return { roads: [...c.roads], lights: [...c.lights] };
+    return {
+      roads: [...c.roads],
+      lights: [...c.lights],
+      drawbridges: [...c.drawbridges],
+    };
   }
   restore(layout: Layout) {
     const c = this.sim.city;
     c.roads = new Set(layout.roads);
     c.lights = new Map(layout.lights);
+    if (layout.drawbridges) c.drawbridges = new Set(layout.drawbridges);
     this.sim.rebuild();
   }
   undo(redo = false) {
@@ -29,9 +38,17 @@ export class Editor {
   commit(ids: Iterable<number>, tool: string, time = 9) {
     const c = this.sim.city,
       old = this.snapshot();
+    const toggled = new Set<number>();
     for (const i of ids) {
       if (!Number.isInteger(i) || i < 0 || i >= c.n * c.n) continue;
       if (tool === "road") c.roads.add(i);
+      if (tool === "bridge" && this.sim.river.eligible.has(i)) {
+        const row = Math.floor(i / c.n);
+        if (toggled.has(row)) continue;
+        toggled.add(row);
+        if (c.drawbridges.has(row)) c.drawbridges.delete(row);
+        else c.drawbridges.add(row);
+      }
       if (tool === "erase") {
         c.roads.delete(i);
         c.lights.delete(i);

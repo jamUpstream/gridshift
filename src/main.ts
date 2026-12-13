@@ -17,7 +17,7 @@ import {
 } from "./render/view";
 import { world, daylight } from "./render/world";
 import { animate } from "./render/motion";
-import { fleet, heatmap, highlight } from "./render/fleet";
+import { fleet, heatmap, highlight, highlightBridges } from "./render/fleet";
 import { Vector3 } from "three";
 import { soundControls } from "./ui/sound";
 
@@ -64,17 +64,21 @@ function refresh() {
   world(sim.city, sim.river);
   heatmap(sim, heat);
   stroke.clear();
-  highlight(stroke, n, false);
+  clearPreview();
   input("undo").disabled = !editor.back.length;
   input("redo").disabled = !editor.forward.length;
 }
-const tools = ["select", "road", "erase", "light"];
+const tools = ["select", "road", "erase", "light", "bridge"];
+function clearPreview() {
+  if (tool === "bridge") highlightBridges(sim);
+  else highlight([], n, false);
+}
 const touch = matchMedia("(pointer:coarse)");
 function choose(id: string) {
   tool = id;
   follow = undefined;
   stroke.clear();
-  highlight(stroke, n, false);
+  clearPreview();
   for (const k of tools) el(k).classList.toggle("active", id === k);
   canvas.style.cursor = tool === "select" ? "grab" : "crosshair";
   show(
@@ -88,6 +92,9 @@ function choose(id: string) {
           ? "Tap or drag to erase roads"
           : "Drag to remove roads · Esc to finish",
         light: "Tap a road to place or edit a signal",
+        bridge: !sim.city.water.size
+          ? "Enable River & bridges in City settings"
+          : "Tap a span · Green adds a drawbridge · Amber restores a fixed bridge",
       } as Record<string, string>
     )[tool] || "",
   );
@@ -290,7 +297,7 @@ canvas.onpointerdown = (e) => {
   if (points.size > 1) {
     gesture = "pinch";
     stroke.clear();
-    highlight(stroke, n, false);
+    clearPreview();
     return;
   }
   startX = x;
@@ -307,7 +314,8 @@ canvas.onpointermove = (e) => {
   if (!prev) {
     if (tool !== "select" && !points.size) {
       const i = tile(x, z);
-      highlight(i >= 0 ? [i] : [], n, tool === "erase");
+      if (tool === "bridge") highlightBridges(sim, i);
+      else highlight(i >= 0 ? [i] : [], n, tool === "erase");
     }
     return;
   }
@@ -329,7 +337,11 @@ canvas.onpointermove = (e) => {
   } else if (gesture === "rotate") {
     view.angle -= dx * 0.009;
     update();
-  } else if (gesture === "select" || gesture === "pan") {
+  } else if (
+    gesture === "select" ||
+    gesture === "pan" ||
+    gesture === "bridge"
+  ) {
     if (dragged) {
       follow = undefined;
       pan(dx, dy);
@@ -339,13 +351,13 @@ canvas.onpointermove = (e) => {
   prev.z = z;
 };
 canvas.onpointerleave = () => {
-  if (!points.size) highlight([], n, false);
+  if (!points.size) clearPreview();
 };
 canvas.onpointercancel = () => {
   points.clear();
   stroke.clear();
   gesture = "";
-  highlight([], n, false);
+  clearPreview();
 };
 canvas.onpointerup = (e) => {
   points.delete(e.pointerId);
@@ -367,6 +379,17 @@ canvas.onpointerup = (e) => {
       }
     }
     if (follow) view.span = Math.min(view.span, 10);
+  } else if (gesture === "bridge" && !dragged) {
+    if (editor.commit([i], "bridge")) {
+      refresh();
+      toast(sim.river.onDeck(i) ? "Drawbridge added" : "Fixed bridge restored");
+    } else if (sim.city.water.size) {
+      toast(
+        sim.city.water.has(i) && sim.city.roads.has(i)
+          ? "Use a straight crossing with 3 clear river rows on each side"
+          : "Draw a road across the river, then tap its highlighted span",
+      );
+    }
   } else if (gesture === "light" && i >= 0) {
     if (sim.city.roads.has(i)) {
       signal = i;

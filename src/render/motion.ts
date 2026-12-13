@@ -1,7 +1,7 @@
 import * as T from "three";
 import { scene } from "./view";
 import { box, rock, disc } from "./models";
-import type { River, Boat } from "../sim/river";
+import type { River, Boat, Drawbridge } from "../sim/river";
 import type { Traffic } from "../sim/traffic";
 import { random, type City } from "../gen/city";
 
@@ -88,9 +88,9 @@ for (let i = 0; i < pos.count; i++) {
   pos.setX(i, pos.getX(i) * narrow * (pos.getY(i) < 0 ? 0.68 : 1));
 }
 hull.computeVertexNormals();
-const blocks = batch(box, 1700),
+const blocks = batch(box, 3200),
   cylinders = batch(disc, 400),
-  bulbs = batch(rock, 100, unlit),
+  bulbs = batch(rock, 320, unlit),
   hulls = batch(hull, 64),
   foam = batch(box, 1500),
   feathers = batch(rock, 560);
@@ -105,10 +105,9 @@ const smoke = batch(
 );
 const ease = (s: number) => s * s * (3 - 2 * s);
 const sides = [-1, 1];
-function drawbridge(sim: Traffic, t: number) {
-  const r = sim.river;
+function drawbridge(sim: Traffic, t: number, r: Drawbridge) {
   const z = r.row,
-    x = r.centers[z];
+    x = sim.river.centers[z];
   const closed = r.phase !== "road";
   const red = Math.floor(t * 4) % 2 ? 0xff3520 : 0xffb520;
   for (const s of sides) {
@@ -413,7 +412,7 @@ export function animate(sim: Traffic, t: number) {
         );
       }
   }
-  if (r.deck >= 0) drawbridge(sim, t);
+  for (const bridge of r.bridges) drawbridge(sim, t, bridge);
   r.boats.forEach((boat, index) => vessel(r, boat, index, t));
   sky(t);
   for (const mesh of batches)

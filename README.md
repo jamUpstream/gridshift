@@ -1,4 +1,4 @@
-# Gridshift
+﻿# Gridshift
 
 A seeded, low-poly traffic sandbox. Open the **Gridshift** button in the upper left to change the city, copy its seed, or save and load the current layout.
 
@@ -22,7 +22,7 @@ Open the local URL printed by Vite. To serve the production version, run `npm ru
 | Rotate     | Right drag, Q / E or rotate button                                                                                         |
 | Recenter   | F or focus button                                                                                                          |
 | Follow     | In Select, click a vehicle for its remaining route. Drag to release or press Esc                                           |
-| Tools      | 1 Select, 2 Road, 3 Erase, 4 Signal. Esc returns to Select                                                                 |
+| Tools      | 1 Select, 2 Road, 3 Erase, 4 Signal, 5 Drawbridge. Esc returns to Select                                                   |
 | Build      | Tap or drag to paint a connected stroke. Building over water creates a bridge                                              |
 | Signals    | Tap a road with Signal, choose 2–30 simulated seconds per direction and apply. Tap an existing signal to edit or remove it |
 | History    | Ctrl or Cmd Z, Shift Z with the same modifier to redo, or Ctrl Y. Each stroke is one edit                                  |
@@ -39,7 +39,7 @@ Open the local URL printed by Vite. To serve the production version, run `npm ru
 - **Driving.** One tile represents 20 m. Each directed lane has a right-offset stop point on a tile boundary. A* minimizes tile length plus current occupancy, waiting costs and a U-turn penalty. Traffic prefers residential departures, jobs from 07:00 to 10:00 and homes from 16:00 to 19:00. It uses available roads when a zone is missing. Trips restart from the arrival lane. A full day takes 12 simulated minutes, starting at 08:00.
 - **Flow.** Physics runs at 30 fixed steps per second. The renderer caps catch-up at a quarter of a real second per frame. Each crossing holds both the entry and exit slots. Conflicting movements yield to longer waits. Opposing straight movements can run together. Signals alternate east–west and north–south with a tile-dependent phase offset. The wait-for graph is checked twice per simulated second. A cycle sends a participant or nearby blocker through an available exit and replans to the goal. Long waits also trigger detours. Cars stay on their lanes throughout recovery.
 - **Stats.** Average speed includes stopped vehicles. Trip time averages completed trips in simulation seconds since generation or load. The heatmap combines lane occupancy and waiting time. FPS counts rendered frames, independently of simulation speed. Settings, help and signal dialogs temporarily suspend traffic.
-- **Persistence.** One localStorage slot per browser origin stores the active seed, generation settings, fleet target, final road set and signal timings. Save uses the active city even if fields contain unapplied changes. Load starts a fresh fleet and clock. Undo keeps 100 layout changes in memory. Vehicle state, camera, trip history and undo history are transient.
+- **Persistence.** One localStorage slot per browser origin stores the active seed, generation settings, fleet target, final road set, drawbridge choices and signal timings. Save uses the active city even if fields contain unapplied changes. Load starts a fresh fleet and clock. Undo keeps 100 layout changes in memory. Vehicle state, camera, trip history and undo history are transient.
 - **Rendering.** Three.js draws procedural instanced geometry and cached directional shadows. Sky and sun colors and intensity follow the clock. The shadow direction stays fixed. Vehicles use a conservative slot model with instantaneous stops and simplified turns. Queue gaps can be large, especially on small maps. Heavy traffic or user-created bottlenecks can still produce long waits. Buildings can obscure cars at some angles. Rotate or zoom for a clearer view.
 
 ## Verification
@@ -69,7 +69,15 @@ Scroll or pinch down to a 2.4-tile vertical view to inspect the street. Roof pro
 
 ## River and ambient animation
 
-On a fresh Brookvale map, watch the center bridge for the first 15 seconds. Warning lamps flash, cars clear the deck, barriers lower and the two leaves lift for the boat. Traffic resumes once the boat passes, the deck returns and the gates rise. If the deck stays occupied for 14 simulated seconds, traffic gets a six-second release before the boat requests another opening. The outer two crossings remain fixed.
+On a fresh Brookvale map, watch the center bridge for the first 15 seconds. Warning lamps flash, cars clear the deck, barriers lower and the two leaves lift for the boat. Traffic resumes once the boat passes, the deck returns and the gates rise. If the deck stays occupied for 14 simulated seconds, traffic gets a six-second release before the boat requests another opening. The two outer crossings start as fixed bridges.
+
+### Make a drawbridge
+
+1. Select **Road** and draw a straight road across all three water tiles, including a road tile on each bank. You can also use a fixed bridge that already exists.
+2. Choose **Drawbridge** (called **Bridge** on phones) or press **5**. Pan by dragging. Leave three clear river rows on both sides for boat turns and keep the span free of junctions.
+3. Tap any of the three tiles inside a **green** outline to enable automatic lifting. Tap an **amber** outline to restore a fixed bridge. Use Undo or Redo to reverse the edit. Select **Save city** to retain the layout.
+
+Multiple drawbridges can operate independently. A boat follows the connected stretch between fixed crossings, so it can take time to reach a new bridge. Changes that remove clearance temporarily disable lifting until the crossing is eligible again. Older saves retain the original middle bridge by default.
 
 Boats travel in loops on unobstructed reaches of river. Editing the channel or its crossings resets the boat routes. A junction on the moving span or removal of its approaches converts the crossing to ordinary road pieces. Restoring the straight crossing restores automatic operation. Water-off maps omit boats and bridges.
 

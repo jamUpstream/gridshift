@@ -178,7 +178,7 @@ export class Traffic {
     if (!group.length) this.locks.delete(tile);
   }
   green(tile: number, horizontal: boolean) {
-    if (this.river.onDeck(tile) && this.river.phase !== "road") return false;
+    if (this.river.closed(tile)) return false;
     const time = this.city.lights.get(tile);
     return (
       !time ||
@@ -190,7 +190,7 @@ export class Traffic {
     car.blocker = undefined;
     if (this.river.stops(a)) return false;
     if (
-      !(this.river.phase !== "road" && this.river.internal(a)) &&
+      !(this.river.closed(a.b) && this.river.internal(a)) &&
       !this.green(a.b, !!a.dx)
     )
       return false;
@@ -268,6 +268,7 @@ export class Traffic {
   rebuild() {
     const river = new River(this.city);
     if (river.signature !== this.river.signature) this.river = river;
+    else this.river.eligible = river.eligible;
     const next = new Graph(this.city);
     const room = new Map(next.capacity);
     for (const car of [...this.cars]) {
@@ -300,8 +301,7 @@ export class Traffic {
   }
   step() {
     this.ticks++;
-    this.river.step(dt, () => {
-      const mid = this.river.deck;
+    this.river.step(dt, (mid) => {
       for (let i = mid - 1; i <= mid + 1; i++)
         if (this.locks.has(i)) return true;
       return (

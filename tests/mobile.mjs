@@ -115,6 +115,21 @@ try {
     await tap("help");
     await tap("closeKeys");
     if (width === 372) {
+      await tap("bridge");
+      await shot("bridge");
+      await page.touchscreen.tap(155, 315);
+      assert.equal(
+        await page.locator("#toast").innerText(),
+        "Fixed bridge restored",
+      );
+      await page.touchscreen.tap(155, 315);
+      assert.equal(
+        await page.locator("#toast").innerText(),
+        "Drawbridge added",
+      );
+      await tap("undo");
+      await tap("redo");
+      await tap("select");
       await page.setViewportSize({ width, height: 742 });
       await check("bars hidden");
       await page.setViewportSize({ width: 712, height: 340 });
