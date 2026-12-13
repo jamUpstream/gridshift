@@ -74,3 +74,9 @@ On a fresh Brookvale map, watch the center bridge for the first 15 seconds. Warn
 Boats travel in loops on unobstructed reaches of river. Editing the channel or its crossings resets the boat routes. A junction on the moving span or removal of its approaches converts the crossing to ordinary road pieces. Restoring the straight crossing restores automatic operation. Water-off maps omit boats and bridges.
 
 The river surface, wakes, bobbing hulls, birds, chimney plumes and fountain jets share the traffic clock. Pause freezes them and the speed controls accelerate them. Flow and smoke are visual effects. The underlying simulation checks bridge clearance at each fixed step. The five-seed soak test checks both traffic and vessel clearance.
+
+## Mobile layout
+
+Gridshift uses the visual viewport for the canvas, camera, touch picking and HUD. Chrome toolbar changes, rotation, browser zoom and display cutouts can change the usable area. Phones start with a wider view of the river. The chart button opens live statistics and the vehicle slider. Tap outside the panel to collapse it. Use one finger in Select to pan, two fingers to move the camera while editing, or pinch to zoom.
+
+After building, run `node tests/mobile.mjs` for fresh Chrome mobile emulation sessions. The checks cover portrait, landscape, changes in viewport height, browser zoom, toolbar hit targets, settings and road edits. These tests simulate a phone and do not measure physical device performance.

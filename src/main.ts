@@ -7,6 +7,8 @@ import {
   scene,
   camera,
   renderer,
+  screenArea,
+  playfield,
   view,
   update,
   pan,
@@ -49,7 +51,10 @@ function reset() {
     x: n * 0.531,
     z: n * 0.615,
     angle: 0.62,
-    span: innerWidth < 600 ? 12 : 13,
+    span: Math.min(
+      24,
+      Math.max(13, (8.4 * screenArea.height) / screenArea.width),
+    ),
   });
   update();
 }
@@ -62,6 +67,7 @@ function refresh() {
   input("redo").disabled = !editor.forward.length;
 }
 const tools = ["select", "road", "erase", "light"];
+const touch = matchMedia("(pointer:coarse)");
 function choose(id: string) {
   tool = id;
   follow = undefined;
@@ -73,8 +79,12 @@ function choose(id: string) {
     "hint",
     (
       {
-        road: "Drag to draw roads · Esc to finish",
-        erase: "Drag to remove roads · Esc to finish",
+        road: touch.matches
+          ? "Tap or drag to draw roads"
+          : "Drag to draw roads · Esc to finish",
+        erase: touch.matches
+          ? "Tap or drag to erase roads"
+          : "Drag to remove roads · Esc to finish",
         light: "Tap a road to place or edit a signal",
       } as Record<string, string>
     )[tool] || "",
@@ -129,13 +139,25 @@ input("spawn").oninput = () => {
   sim.populate();
   show("count", String(sim.target));
 };
-const narrow = matchMedia("(max-width:850px), (max-height:560px)");
+function compactStats(compact: boolean) {
+  el("stats").classList.toggle("compact", compact);
+  el("collapse").setAttribute("aria-expanded", String(!compact));
+}
+let smallScreen = false;
 function sizeStats() {
-  el("stats").classList.toggle("compact", narrow.matches);
+  const small = screenArea.width <= 850 || screenArea.height <= 560;
+  if (small !== smallScreen) compactStats(small);
+  smallScreen = small;
 }
 sizeStats();
-narrow.onchange = sizeStats;
-click("collapse", () => el("stats").classList.toggle("compact"));
+new ResizeObserver(sizeStats).observe(playfield);
+click("collapse", () =>
+  compactStats(!el("stats").classList.contains("compact")),
+);
+playfield.addEventListener("pointerdown", (e) => {
+  if (smallScreen && !el("stats").contains(e.target as Node))
+    compactStats(true);
+});
 click("help", () => dialog("keys").showModal());
 for (const [id, key] of [
   ["keys", "closeKeys"],
@@ -289,7 +311,8 @@ canvas.onpointermove = (e) => {
   }
   const dx = x - prev.x,
     dy = z - prev.z;
-  if (Math.hypot(x - startX, z - startY) > 4) dragged = true;
+  if (Math.hypot(x - startX, z - startY) > (e.pointerType === "touch" ? 8 : 4))
+    dragged = true;
   if (gesture === "pinch") {
     const other = [...points.values()].find((p) => p !== prev);
     if (other) {
@@ -333,8 +356,8 @@ canvas.onpointerup = (e) => {
     for (const v of sim.cars) {
       const p = new Vector3(v.x, 0.11, v.z).project(camera);
       const d = Math.hypot(
-        ((p.x + 1) * innerWidth) / 2 - x,
-        ((1 - p.y) * innerHeight) / 2 - y,
+        ((p.x + 1) * screenArea.width) / 2 + screenArea.left - x,
+        ((1 - p.y) * screenArea.height) / 2 + screenArea.top - y,
       );
       if (d < closest) {
         closest = d;
@@ -387,6 +410,7 @@ let last = performance.now(),
 function stats(now: number) {
   const count = sim.cars.length;
   show("fps", Math.round((frames * 1000) / (now - since)) + " FPS");
+  show("mobileFps", el("fps").textContent!);
   show("carStat", String(count));
   show(
     "speedStat",
@@ -435,7 +459,7 @@ renderer.setAnimationLoop((now) => {
             follow.id +
             " · " +
             Math.round(follow.speed * 72) +
-            " km/h · Esc to exit"
+            (touch.matches ? " km/h · Drag to exit" : " km/h · Esc to exit")
         : "",
     );
   view.x = Math.max(0, Math.min(n - 1, view.x));
